@@ -2,7 +2,7 @@
 title: "coupain : organiser les séjours du groupe"
 template: prd
 label: "Initiative PRD"
-version: 1.5.0
+version: 1.6.0
 status: final
 created: "2026-12-19"
 updated: "2026-12-19"
@@ -17,7 +17,7 @@ sources:
 - [Parcours](#parcours) : UJ-1 l'organisatrice, UJ-2 l'invité
 - [Périmètre et non-objectifs](#périmètre-et-non-objectifs) : v1 « décider », v1 « séjour », plus tard, jamais
 - [OKRs](#okrs) : OKR-1 à OKR-4, contre-mesures
-- [Invariants](#invariants) : INV-1 à INV-5
+- [Invariants](#invariants) : INV-1 à INV-6
 - [Noms partagés et coutures](#noms-partagés-et-coutures) : séjour, foyer, sondage, bulletin, com'…
 - [Matrice des capacités](#matrice-des-capacités) : CAP-1 à CAP-10
 - [Carte des epics](#carte-des-epics) : E01 à E07, calendrier, ordre
@@ -124,8 +124,9 @@ Mesures et niveaux validés le 2026-12-19. Le point de départ n'a jamais été 
 - **INV-3 — Pas de chat :** coupain ne doit proposer aucune messagerie entre participants.
 - **INV-4 — Sans compte :** coupain ne doit exiger ni compte, ni mot de passe, ni adresse e-mail.
 - **INV-5 — Tout est visible :** coupain doit montrer à chaque participant d'un séjour les infos, les votes et les coefficients des autres participants de ce séjour.
-
-Candidat en attente de la tech : le site web suffit, aucune appli à installer (OQ-2).
+- **INV-6 — Sans installation :** coupain doit rendre chaque fonction utilisable dans le navigateur du téléphone.
+  - L'ajout à l'écran d'accueil peut améliorer l'expérience, mais aucune fonction ne doit en dépendre.
+  - Ajouté le 2026-12-19, d'après [ADR-2](../decision-record-site-web-seul/decision-record-site-web-seul.md).
 
 ## Noms partagés et coutures
 Tous ces enregistrements sont gardés par coupain.
@@ -205,8 +206,8 @@ Foyers, couples liés, profils persistants, liens personnels et régénération 
 
 Saved for this epic:
 - Décidé le 2026-12-19, remplace le lien personnel de la forge : un seul lien par séjour. L'orga n'a qu'un lien à envoyer, ensuite les personnes disent qui elles sont. Le lien expire à une date.
-- Un nom ne peut être réclamé qu'une fois. Pour réclamer un nom déjà pris, il faut un orga ou le conjoint lié (à la place du compteur d'utilisations).
-- Une fois qu'on a dit qui on est, l'appareil s'en souvient. On peut aussi recevoir un lien personnel pour revenir sur un autre appareil ou après la perte du cookie. Le mécanisme est à trancher par l'architecte (OQ-1).
+- Un nom ne peut être réclamé qu'une fois. Pour réclamer un nom déjà pris, il faut un orga ou le conjoint lié (à la place du compteur d'utilisations) : il envoie le lien personnel dans la conversation privée WhatsApp ou Signal, sans demande en attente dans coupain (ADR-1).
+- Une fois qu'on a dit qui on est, l'appareil s'en souvient. On peut aussi recevoir un lien personnel pour revenir sur un autre appareil ou après la perte du cookie. Mécanisme tranché le 2026-12-19 : cookie de session posé par le serveur, lié à la Personne, et lien personnel réutilisable que l'orga peut régénérer ([ADR-1](../decision-record-memoire-identite/decision-record-memoire-identite.md)).
 - Ni mot de passe ni e-mail obligatoire.
 - Usurpation acceptée : c'est un groupe d'amis, l'orga voit qui a réclamé quel nom et corrige. Aucun code de vérification.
 - Un couple est lié par l'orga ou par eux-mêmes. Chacun répond pour l'autre et pour les enfants. L'orga peut toujours répondre à la place de quelqu'un.
@@ -263,9 +264,9 @@ Ingrédients saisis par chaque cuisinier, puis une liste de courses fusionnée.
 ## Décisions reportées et risques
 | ID | Décision ou question | Qui tranche | Pour quand |
 |---|---|---|---|
-| OQ-1 | **Mémoire de l'identité** : comment l'appareil se souvient de qui on est (cookie, session, stockage local) et comment le lien personnel de secours est émis | Architecte, dans E01 | Avant de commencer E01 |
-| OQ-2 | **Site web seul** : peut-on garantir qu'aucune appli à installer n'est nécessaire (lié aux notifications, plus tard) ? Si oui, cela devient un invariant | Architecte | Avant de commencer E01 |
-| OQ-3 | **Hébergement** : simple, peu cher, pas de géant du web, hébergeur français bienvenu ; auto-hébergeable par d'autres groupes | Architecte | Avant de commencer E01 |
+| OQ-1 | **Mémoire de l'identité** : comment l'appareil se souvient de qui on est (cookie, session, stockage local) et comment le lien personnel de secours est émis | Architecte, dans E01 | **Tranché le 2026-12-19** : [ADR-1](../decision-record-memoire-identite/decision-record-memoire-identite.md) |
+| OQ-2 | **Site web seul** : peut-on garantir qu'aucune appli à installer n'est nécessaire (lié aux notifications, plus tard) ? Si oui, cela devient un invariant | Architecte | **Tranché le 2026-12-19** : oui, INV-6 ([ADR-2](../decision-record-site-web-seul/decision-record-site-web-seul.md)) |
+| OQ-3 | **Hébergement** : simple, peu cher, pas de géant du web, hébergeur français bienvenu ; auto-hébergeable par d'autres groupes | Architecte | **Tranché le 2026-12-19** : alwaysdata, SQLite, Docker, AGPL-3.0 ([ADR-3](../decision-record-hebergement/decision-record-hebergement.md)) |
 | OQ-4 | **Chambres** : la fourchette min–max remplace-t-elle le « avec qui je dors » de la forge, ou vient-elle avant ? | Utilisateur, à l'inception de E02 | Avant E02 |
 | OQ-5 | **Coefficients par catégorie** : valeur par défaut selon adulte, enfant ou bébé, que l'orga peut changer ? | Utilisateur, à l'inception de E06 | Avant E06 |
 | OQ-6 | **Com' à chaque ajout de logement** : utile, ou trop de messages dans le groupe ? | Utilisateur, à l'inception de E03 | Avant E03 |
