@@ -4,7 +4,7 @@ template: decision-record
 version: 1.4.0
 status: final
 created: "2026-12-19"
-updated: "2026-12-19"
+updated: "2026-12-20"
 sources:
   - ../prd-coupain/prd-coupain.md
   - ../forge-gestion-weekend/forge-gestion-weekend.md
@@ -61,6 +61,7 @@ coupain mémorisera l'identité par un cookie de session posé par le serveur, l
 
 ## Confirmation
 - Recette d'E01 sur de vrais téléphones : iPhone Safari, iPhone depuis WhatsApp, Android Chrome, Android depuis Signal. Chaque cas : réclamer, fermer, revenir, ouvrir le lien personnel.
+- Constaté le 2026-12-20 par le porteur, pendant le test d'hébergement : sur son iPhone, WhatsApp ouvre le lien dans le navigateur par défaut, et non dans un navigateur intégré. Le cookie est donc partagé. Le navigateur intégré reste en test chez WhatsApp, donc la recette d'E01 garde le cas « iPhone depuis WhatsApp ».
 - Après le séjour d'été 2027 : demander aux orgas combien de liens personnels ils ont dû renvoyer.
 
 ## Links

@@ -4,7 +4,7 @@ template: tech-evaluation
 version: 1.0.0
 status: final
 created: "2026-12-19"
-updated: "2026-12-19"
+updated: "2026-12-20"
 sources:
   - ../prd-coupain/prd-coupain.md
   - ../decision-record-memoire-identite/decision-record-memoire-identite.md
@@ -63,7 +63,7 @@ Toutes les données viennent des pages officielles ou de l'API publique du catal
 
 | Candidat | Offre la plus petite qui convient | Prix | Faits clés | Statut |
 |---|---|---|---|---|
-| **alwaysdata Free** (choix actuel d'ADR-3) | Cloud Public Free : 1 Go disque, 256 Mo RAM, 1/4 CPU | 0 € | Site Node.js autorisé ; SSH ; sites limités à l'adresse `alwaysdata.net` ; pas de « services » ; pas d'usage lucratif ; sauvegardes 3 jours ; processus arrêté après 30 min sans requête, réglable, 0 désactive l'arrêt | Retenu |
+| **alwaysdata Free** (choix actuel d'ADR-3) | Cloud Public Free : 1 Go disque, 256 Mo RAM, 1/4 CPU | 0 € | Site Node.js autorisé ; SSH ; sites limités à l'adresse `alwaysdata.net` ; pas de « services » ; pas d'usage lucratif ; sauvegardes 3 jours ; processus arrêté après 30 min sans requête, réglable, 0 désactive l'arrêt ; carte bancaire demandée à l'inscription, même sur Free (constaté par le porteur le 2026-12-20) | Retenu |
 | **alwaysdata Small** | 50 Go, 1 Go RAM, 1 CPU | 5 €/mois à l'année, 6 € au mois | Domaine propre ; sauvegardes 7 jours ; services 24 h/24 disponibles ; Node 24.24.0 publié le 11 décembre 2026 | Retenu |
 | **o2switch Grow** | Offre unique : disque illimité, quotas 8 vCPU et 16 Go par compte | 7 €/mois (84 €/an) | Node 24 par cPanel et Phusion Passenger ; domaine inclus ; sauvegardes 30 jours ; compilateurs bloqués par défaut ; Passenger arrête l'appli après quelques minutes sans requête (support, sur un forum ancien) | Retenu |
 | **OVHcloud VPS-1 2027** | 2 vCores, 4 Go RAM, 40 Go NVMe | 4,49 €/mois sans engagement, 3,81 € avec 12 mois ; sauvegarde auto 7 jours +1,10 €/mois | Serveur à administrer soi-même ; France | Retenu |
@@ -139,7 +139,7 @@ Notes de 1 à 5. Le total pondéré est sur 5, avec les poids révisés.
 |---|---|---|
 | Le disque accepte SQLite | Type du système de fichiers du dossier personnel (`stat -f -c %T ~`) ; activation du mode WAL | Système de fichiers local (ext4, xfs…) ; WAL actif |
 | Le site reste actif | Temps d'inactivité réglé à 0 ; temps de réponse après 1 h puis 12 h sans visite | Moins de 1 s |
-| La mémoire suffit | Mémoire du processus dans Avancé > Processus | Moins de 200 Mo sur 256 |
+| La mémoire suffit | RSS du processus, affichée par le site de test (`ps` en SSH ne voit pas le site : la machine SSH n’est pas celle du site). La doc d'alwaysdata sur la page Processus ne parle pas de mémoire (lue le 2026-12-20) | Moins de 200 Mo sur 256 |
 | Le cookie dure | Cookie `HttpOnly` de 400 jours posé par le serveur, lu dans Safari sur iPhone | Durée affichée de 400 jours (recette d'ADR-3) |
 
 **Ce qui bascule le choix.**
@@ -148,6 +148,20 @@ Notes de 1 à 5. Le total pondéré est sur 5, avec les poids révisés.
 - Mémoire de plus de 256 Mo : Small (1 Go).
 
 **Test 2 : Fly.io, seulement si le test 1 échoue.** Même liste, avec l'image Docker et un volume de 1 Go.
+
+**Résultat du test 1, le 2026-12-20 (en cours).**
+- **Disque : échec pour SQLite.** `stat -f -c %T ~` donne `nfs`, et `df -T` donne `nfs4`, monté depuis `http23.paris1` et partagé par les comptes (1,6 To). Les seuls disques locaux sont `/tmp` (en mémoire, vidé au redémarrage) et le disque système. La doc de SQLite dit : « WAL does not work over a network filesystem ».
+- **Décision du porteur** : il garde alwaysdata, avec la base PostgreSQL d'alwaysdata, plutôt que de basculer vers Fly.io. Raison : rester chez un hébergeur français ou européen, avec le choix entre une offre payante d'alwaysdata, Clever Cloud ou un autre. ADR-5 (à écrire) consignera ce choix.
+- **Conséquence sur ce comparatif** : D1 ne vaut plus avec PostgreSQL. Clever Cloud, éliminé seulement par D1, redevient candidat.
+- **Jour J, 2026-12-20, avec le site de test** (`spikes/alwaysdata-free/`, Node 26.15.1, `pg` 8.23) :
+  - Base : PostgreSQL 17.12 joignable depuis le site. Aller-retour site → base de 2 à 6 ms, 30 ms au premier appel.
+  - Mémoire : RSS de 71 à 73 Mo, sous la limite de 200 Mo. Réussite.
+  - Réponse : `/sante` en 0,11 s depuis le poste du porteur, en HTTP/2 derrière le proxy d'alwaysdata (`via: 2.0 alproxy`).
+  - Formulaire : avec `ORIGIN`, la protection CSRF de SvelteKit passe derrière le proxy, et une autre origine reçoit un 403. Dix écritures simultanées : dix réponses 200, en 0,1 s environ.
+  - Cookie : `Set-Cookie` de 400 jours, avec `HttpOnly`, `Secure` et `SameSite=Lax`.
+  - Écueils notés pour E01 : un `#` dans une valeur du `.env` coupe la valeur, sauf entre apostrophes (`node --env-file`). La machine SSH n'est pas celle du site, donc `ps` ne voit pas le site, et ses journaux sont dans `~/admin/logs/sites/`.
+- **iPhone, jour J** : constaté par le porteur, WhatsApp ouvre le lien dans le navigateur par défaut, et non dans un navigateur intégré. Le cookie est donc le même dans les deux cas.
+- **Reste à mesurer** : la réponse après 12 h sans visite (le 2026-12-21 au matin), et le cookie à J+8 (le 2026-12-28).
 
 ## Recommendation
 **Choix : alwaysdata**, comme ADR-3, avec des faits corrigés. Confirmé par le porteur le 2026-12-19.

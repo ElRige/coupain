@@ -1,0 +1,32 @@
+# Fichiers à ignorer pour ce sous-projet SvelteKit (adapter-node, pg).
+# Les motifs commençant par / partent de spikes/alwaysdata-free/.
+
+# Dépendances
+node_modules/
+
+# SvelteKit : types et code générés par `svelte-kit sync` et `vite build`
+/.svelte-kit/
+# adapter-node : sortie de `npm run build`
+/build/
+# Paquet de déploiement préparé par scripts/paquet.sh
+/.paquet/
+
+# Vite : fichiers temporaires de chargement de la configuration
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Variables d'environnement : contiennent le mot de passe de la base (PGPASSWORD)
+.env
+.env.*
+!.env.example
+
+# Journaux
+*.log
+npm-debug.log*
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
